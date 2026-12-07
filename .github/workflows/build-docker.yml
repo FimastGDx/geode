@@ -136,7 +136,7 @@ jobs:
     needs: build
     # run even if an unrelated platform (ios/macOS) fails; the test -f checks below
     # still fail this job if the android/windows artifacts are missing
-    if: ${{ always() && needs.build.result != 'cancelled' }}
+    if: ${{ !cancelled() }}
     env:
       JUSTLAND_VERSION_CODE: "1"
     steps:

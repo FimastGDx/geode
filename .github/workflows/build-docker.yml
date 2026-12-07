@@ -127,6 +127,49 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # JustLand: bundle the Android + Windows loaders into the single <version>.geode archive
+  # that the launcher downloads from cdn.justland.fun. Keep JUSTLAND_VERSION_CODE in sync
+  # with GEODE_CUSTOM_VERSION_CODE in loader/CMakeLists.txt.
+  package-justland:
+    name: Package JustLand .geode
+    runs-on: ubuntu-24.04
+    needs: build
+    env:
+      JUSTLAND_VERSION_CODE: "1"
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: geode-android32
+          path: pkg/android32
+      - uses: actions/download-artifact@v4
+        with:
+          name: geode-android64
+          path: pkg/android64
+      - uses: actions/download-artifact@v4
+        with:
+          name: geode-win
+          path: pkg/win
+
+      - name: Assemble .geode archive
+        run: |
+          set -euo pipefail
+          test -f pkg/android32/Geode.android32.so
+          test -f pkg/android64/Geode.android64.so
+          test -f pkg/win/Geode.dll
+          test -d pkg/android64/resources
+          rm -rf pkg/out && mkdir -p pkg/out
+          cp pkg/android32/Geode.android32.so pkg/out/
+          cp pkg/android64/Geode.android64.so pkg/out/
+          cp pkg/win/Geode.dll pkg/out/
+          cp -r pkg/android64/resources pkg/out/resources
+          (cd pkg/out && zip -qr "../${JUSTLAND_VERSION_CODE}.geode" .)
+          unzip -l "pkg/${JUSTLAND_VERSION_CODE}.geode"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: justland-geode
+          path: pkg/${{ env.JUSTLAND_VERSION_CODE }}.geode
+
   merge-macos:
     name: Merge macOS binaries
     runs-on: ubuntu-24.04

@@ -5,6 +5,7 @@
 #include "PatchImpl.hpp"
 #include "about.hpp"
 #include "console.hpp"
+#include "Mandatory.hpp"
 
 #include <hash/hash.hpp>
 #include <Geode/loader/Dirs.hpp>
@@ -445,6 +446,10 @@ Result<> Mod::Impl::disable() {
 }
 
 Result<> Mod::Impl::uninstall(bool deleteSaveData) {
+    if (geode::impl::isMandatoryMod(m_metadata.getID())) {
+        return Err("{} is required by this build and cannot be uninstalled", m_metadata.getID());
+    }
+
     // Allow uninstalling if the mod has been disabled / enabled
     if (modRequestedActionIsUninstall(m_requestedAction)) {
         return Err(humanReadableDescForAction(m_requestedAction));

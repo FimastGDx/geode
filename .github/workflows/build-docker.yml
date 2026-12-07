@@ -138,7 +138,7 @@ jobs:
     # still fail this job if the android/windows artifacts are missing
     if: ${{ !cancelled() }}
     env:
-      JUSTLAND_VERSION_CODE: "1"
+      JUSTLAND_VERSION_CODE: "2"
     steps:
       - uses: actions/download-artifact@v4
         with:

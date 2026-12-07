@@ -425,6 +425,10 @@ Result<> Mod::Impl::enable() {
 }
 
 Result<> Mod::Impl::disable() {
+    if (geode::impl::isMandatoryMod(m_metadata.getID())) {
+        return Err("{} is required by this build and cannot be disabled", m_metadata.getID());
+    }
+
     switch (m_requestedAction) {
         // Allow reverting enabling
         case ModRequestedAction::Enable: {
@@ -721,7 +725,14 @@ void Mod::Impl::setLogLevel(Severity level) {
 }
 
 bool Mod::Impl::shouldLoad() const {
-    return !this->isInvalid() && (this->isInternal() || Mod::get()->getSavedValue<bool>("should-load-" + m_metadata.getID(), true));
+    if (this->isInvalid()) {
+        return false;
+    }
+    // mandatory mods load regardless of any saved disable flag
+    if (geode::impl::isMandatoryMod(m_metadata.getID())) {
+        return true;
+    }
+    return this->isInternal() || Mod::get()->getSavedValue<bool>("should-load-" + m_metadata.getID(), true);
 }
 
 bool Mod::Impl::isCurrentlyLoading() const {

@@ -232,7 +232,7 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 target_compile_definitions(${PROJECT_NAME} PRIVATE GEODE_MOD_ID="geode.loader")
 
 # JustLand build version code, baked into the binary. Bump it for every published build.
-set(GEODE_CUSTOM_VERSION_CODE "1" CACHE STRING "JustLand build version code")
+set(GEODE_CUSTOM_VERSION_CODE "2" CACHE STRING "JustLand build version code")
 target_compile_definitions(${PROJECT_NAME} PRIVATE GEODE_CUSTOM_VERSION_CODE=${GEODE_CUSTOM_VERSION_CODE})
 
 # fixes warnings about mismatch in visibility/dllimport

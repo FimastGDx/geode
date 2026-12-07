@@ -783,7 +783,8 @@ void ModPopup::updateState() {
     m_enableBtn->setVisible(
         asMod &&
         asMod->getRequestedAction() == ModRequestedAction::None &&
-        !asMod->targetsOutdatedVersion()
+        !asMod->targetsOutdatedVersion() &&
+        !geode::impl::isMandatoryMod(asMod->getID())
     );
 
     m_reenableBtn->toggle(m_enableBtn->isToggled());

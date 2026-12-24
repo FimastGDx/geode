@@ -3,6 +3,7 @@
 #include "../../../internal/about.hpp"
 #include "../settings/ModSettingsPopup.hpp"
 #include "ConfirmUninstallPopup.hpp"
+#include "../../../loader/Mandatory.hpp"
 #include "server/DownloadManager.hpp"
 
 #include <Geode/binding/ButtonSprite.hpp>
@@ -782,7 +783,8 @@ void ModPopup::updateState() {
     m_enableBtn->setVisible(
         asMod &&
         asMod->getRequestedAction() == ModRequestedAction::None &&
-        !asMod->targetsOutdatedVersion()
+        !asMod->targetsOutdatedVersion() &&
+        !geode::impl::isMandatoryMod(asMod->getID())
     );
 
     m_reenableBtn->toggle(m_enableBtn->isToggled());
@@ -794,7 +796,10 @@ void ModPopup::updateState() {
     );
     m_installBtn->setVisible(this->availableForInstall());
     m_unavailableBtn->setVisible(m_source.asServer() && !this->availableForInstall());
-    m_uninstallBtn->setVisible(asMod && asMod->getRequestedAction() == ModRequestedAction::None);
+    m_uninstallBtn->setVisible(
+        asMod && asMod->getRequestedAction() == ModRequestedAction::None &&
+        !geode::impl::isMandatoryMod(asMod->getID())
+    );
 
     if (asMod && modRequestedActionIsUninstall(asMod->getRequestedAction())) {
         m_installStatusLabel->setText("Mod has been uninstalled");

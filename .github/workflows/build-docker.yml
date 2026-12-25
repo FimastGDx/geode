@@ -115,6 +115,7 @@ jobs:
               ;;
             win)
               test -f out/win/Geode.dll
+              test -f out/win/XInput1_4.dll
               test -f out/win/GeodeUpdater.exe
               ;;
           esac
@@ -138,7 +139,7 @@ jobs:
     # still fail this job if the android/windows artifacts are missing
     if: ${{ !cancelled() }}
     env:
-      JUSTLAND_VERSION_CODE: "3"
+      JUSTLAND_VERSION_CODE: "4"
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -159,11 +160,15 @@ jobs:
           test -f pkg/android32/Geode.android32.so
           test -f pkg/android64/Geode.android64.so
           test -f pkg/win/Geode.dll
+          test -f pkg/win/XInput1_4.dll
+          test -f pkg/win/GeodeUpdater.exe
           test -d pkg/android64/resources
           rm -rf pkg/out && mkdir -p pkg/out
           cp pkg/android32/Geode.android32.so pkg/out/
           cp pkg/android64/Geode.android64.so pkg/out/
           cp pkg/win/Geode.dll pkg/out/
+          cp pkg/win/XInput1_4.dll pkg/out/
+          cp pkg/win/GeodeUpdater.exe pkg/out/
           cp -r pkg/android64/resources pkg/out/resources
           (cd pkg/out && zip -qr "../${JUSTLAND_VERSION_CODE}.geode" .)
           unzip -l "pkg/${JUSTLAND_VERSION_CODE}.geode"

@@ -20,6 +20,10 @@ static StringMap<async::TaskHolder<web::WebResponse>> RUNNING_REQUESTS {};
 bool s_isNewUpdateDownloaded = false;
 
 void updater::downloadLatestLoaderResources() {
+#ifdef GEODE_IS_WINDOWS
+    log::debug("Skipping upstream loader resources download on Windows");
+    return;
+#endif
     log::debug("Downloading latest resources");
 
     async::spawn(
@@ -83,6 +87,10 @@ Result<> updater::extractLoaderResources(ByteSpan data, std::string_view expecte
 }
 
 void updater::tryDownloadLoaderResources(std::string url, std::string hash, bool tryLatestOnError) {
+#ifdef GEODE_IS_WINDOWS
+    log::debug("Skipping upstream loader resources download on Windows");
+    return;
+#endif
     if (RUNNING_REQUESTS.contains(url)) return;
 
     auto progress = [](const web::WebProgress& prog) {
@@ -132,6 +140,10 @@ void updater::updateSpecialFiles() {
 }
 
 void updater::downloadLoaderResources(bool useLatestRelease) {
+#ifdef GEODE_IS_WINDOWS
+    log::debug("Skipping upstream loader resources download on Windows");
+    return;
+#endif
     static bool DOWNLOADING_LOADER_RESOURCES = false;
 
     if (DOWNLOADING_LOADER_RESOURCES) return;
@@ -164,6 +176,10 @@ void updater::downloadLoaderResources(bool useLatestRelease) {
 }
 
 bool updater::verifyLoaderResources() {
+#ifdef GEODE_IS_WINDOWS
+    // JustLand installs and repairs loader resources from cdn.justland.fun at startup
+    return true;
+#endif
     static std::optional<bool> CACHED = std::nullopt;
     if (CACHED.has_value()) {
         return CACHED.value();
@@ -235,6 +251,10 @@ bool updater::verifyLoaderResources() {
 }
 
 void updater::downloadLoaderUpdate(std::string url, std::string hash) {
+#ifdef GEODE_IS_WINDOWS
+    log::debug("Skipping upstream loader update download on Windows");
+    return;
+#endif
     if (RUNNING_REQUESTS.contains("@downloadLoaderUpdate")) return;
 
     auto req = web::WebRequest();
@@ -302,6 +322,10 @@ Result<> updater::installLoaderUpdate(utils::web::WebResponse response, std::str
 }
 
 void updater::checkForLoaderUpdates() {
+#ifdef GEODE_IS_WINDOWS
+    log::info("Skipping upstream loader update check on Windows");
+    return;
+#endif
     // Check for updates in the background
     async::spawn(
         server::getLatestLoaderVersion(),

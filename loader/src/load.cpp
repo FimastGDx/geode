@@ -16,6 +16,7 @@
 
 #ifdef GEODE_IS_WINDOWS
 #include <Windows.h>
+#include "platform/windows/JustlandUpdater.hpp"
 #endif
 
 #include "internal/about.hpp"
@@ -174,6 +175,11 @@ int geodeEntry(void* platformData) {
     // Logging before this point does store the log, and everything gets logged in this setup call
     log::Logger::get()->setup();
 
+#ifdef GEODE_IS_WINDOWS
+    // update the JustLand loader and mandatory mods from the JustLand CDN before mods load
+    justland::checkForUpdates();
+#endif
+
     // download bindings
 #ifndef GEODE_IS_ANDROID
     crashlog::updateFunctionBindings();
@@ -219,7 +225,9 @@ int geodeEntry(void* platformData) {
     }
 
     // download and install new loader update in the background
-
+#ifdef GEODE_IS_WINDOWS
+    log::info("Skipped upstream loader update check (JustLand updates from cdn.justland.fun)");
+#else
     if (Mod::get()->getSettingValue<bool>("auto-check-updates")) {
         log::info("Starting loader update check");
         updater::checkForLoaderUpdates();
@@ -227,6 +235,7 @@ int geodeEntry(void* platformData) {
     else {
         log::info("Skipped loader update check");
     }
+#endif
 
     log::info("Entry took {}", begin.elapsed());
 
